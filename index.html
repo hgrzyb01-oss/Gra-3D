@@ -161,7 +161,7 @@
       max-width: 260px;
       height: 60%;
       max-height: 260px;
-      z-index: 20;
+      z-index: 25;
       touch-action: none;
       display: flex;
       align-items: flex-end;
@@ -174,8 +174,8 @@
       width: 132px;
       height: 132px;
       border-radius: 50%;
-      background: rgba(15, 28, 22, 0.58);
-      border: 2px solid rgba(114, 242, 168, 0.55);
+      background: rgba(15, 28, 22, 0.62);
+      border: 2px solid rgba(114, 242, 168, 0.6);
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 0 14px rgba(0, 0, 0, 0.55);
       position: relative;
       display: flex;
@@ -186,7 +186,7 @@
 
     #joystick-base.active {
       border-color: var(--accent);
-      background: rgba(24, 52, 38, 0.72);
+      background: rgba(24, 52, 38, 0.78);
     }
 
     #joystick-knob {
@@ -205,30 +205,35 @@
       position: absolute;
       left: max(16px, env(safe-area-inset-left));
       bottom: max(16px, env(safe-area-inset-bottom));
-      z-index: 21;
+      z-index: 26;
       display: none;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(3, 52px);
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 56px);
       gap: 4px;
       touch-action: none;
     }
 
     .dpad-btn {
-      background: rgba(16, 30, 24, 0.78);
-      border: 2px solid rgba(114, 242, 168, 0.55);
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      background: rgba(16, 30, 24, 0.85);
+      border: 2px solid rgba(114, 242, 168, 0.65);
       border-radius: 10px;
       color: var(--accent);
-      font-size: 20px;
+      font-family: inherit;
+      font-size: 22px;
       font-weight: bold;
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: none;
+      cursor: pointer;
     }
 
     .dpad-btn:active,
     .dpad-btn.pressed {
-      background: rgba(114, 242, 168, 0.4);
+      background: rgba(114, 242, 168, 0.45);
       transform: scale(0.94);
     }
 
@@ -325,7 +330,7 @@
       cursor: pointer;
       min-height: 38px;
       position: relative;
-      z-index: 22;
+      z-index: 28;
     }
 
     .sys-btn:active {
@@ -397,7 +402,7 @@
       position: absolute;
       right: max(14px, env(safe-area-inset-right));
       bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 20;
+      z-index: 25;
       display: grid;
       grid-template-columns: repeat(2, 68px);
       grid-template-rows: repeat(2, 68px);
@@ -620,7 +625,7 @@
 
     <div class="vhs-rec">
       <span class="rec-dot"></span>
-      <span id="rec-label">VHS CAM-04 // ODDZIAŁ ZAMKNIĘTY</span>
+      <span id="rec-label">VHS CAM-04 // POZ: 2.5, 2.5</span>
     </div>
 
     <!-- Jumpscare Layer -->
@@ -682,13 +687,13 @@
     <!-- Fallback D-Pad Control -->
     <div id="dpad-zone">
       <div></div>
-      <div class="dpad-btn" data-dx="0" data-dy="-1">▲</div>
+      <button type="button" class="dpad-btn" id="dpad-up">▲</button>
       <div></div>
-      <div class="dpad-btn" data-dx="-1" data-dy="0">◀</div>
+      <button type="button" class="dpad-btn" id="dpad-left">◀</button>
       <div></div>
-      <div class="dpad-btn" data-dx="1" data-dy="0">▶</div>
+      <button type="button" class="dpad-btn" id="dpad-right">▶</button>
       <div></div>
-      <div class="dpad-btn" data-dx="0" data-dy="1">▼</div>
+      <button type="button" class="dpad-btn" id="dpad-down">▼</button>
       <div></div>
     </div>
 
@@ -988,8 +993,10 @@
     const controls = {
       joyX: 0,
       joyY: 0,
-      dpadX: 0,
-      dpadY: 0,
+      dpadUp: false,
+      dpadDown: false,
+      dpadLeft: false,
+      dpadRight: false,
       joyActiveId: null,
       camActiveId: null,
       camLastX: 0
@@ -1111,6 +1118,13 @@
 
     function toggleControlMode() {
       useDpadMode = !useDpadMode;
+      controls.joyX = 0;
+      controls.joyY = 0;
+      controls.dpadUp = false;
+      controls.dpadDown = false;
+      controls.dpadLeft = false;
+      controls.dpadRight = false;
+
       const joyZone = document.getElementById('joystick-zone');
       const dpadZone = document.getElementById('dpad-zone');
       const helpBtn = document.getElementById('btn-toggle-ctrl-help');
@@ -1236,6 +1250,7 @@
     function startNewGame() {
       initFreshWorld();
       hideAllModals();
+      lastTime = performance.now();
       gameMode = 'PLAYING';
       updateHUD();
       showToast('Doktor Igłowicz zaakceptował zaproszenie do pościgu.');
@@ -1250,6 +1265,7 @@
       const saved = localStorage.getItem(SAVE_KEY);
       if (restoreFromSnapshot(saved)) {
         hideAllModals();
+        lastTime = performance.now();
         gameMode = 'PLAYING';
         updateHUD();
         showToast('Wczytano kartę pacjenta z archiwum.');
@@ -1266,6 +1282,7 @@
     function loadCheckpoint() {
       if (restoreFromSnapshot(state.checkpoint || localStorage.getItem(SAVE_KEY))) {
         hideAllModals();
+        lastTime = performance.now();
         gameMode = 'PLAYING';
         updateHUD();
         showToast('Przywrócono ostatni checkpoint.');
@@ -1281,6 +1298,7 @@
 
     function resumeGame() {
       hideAllModals();
+      lastTime = performance.now();
       gameMode = 'PLAYING';
     }
 
@@ -1336,6 +1354,7 @@
 
     function closeJournal() {
       hideAllModals();
+      lastTime = performance.now();
       gameMode = 'PLAYING';
     }
 
@@ -1384,7 +1403,7 @@
     }
 
     // =========================================================================
-    // 5. HYBRID TOUCH + POINTER + D-PAD CONTROLS
+    // 5. UNIFIED POINTER & TOUCH CONTROLS (JOYSTICK + CAMERA + D-PAD)
     // =========================================================================
     function setupTouchControls() {
       const joyZone = document.getElementById('joystick-zone');
@@ -1416,24 +1435,46 @@
         joyKnob.style.transform = 'translate3d(0px, 0px, 0)';
       };
 
-      // Touch Events for Joystick (tracked globally on window so thumb sliding out never stops movement)
+      // Unified Pointer + Touch for Joystick
+      const onJoyStart = (id, x, y) => {
+        if (controls.joyActiveId !== null) return;
+        SoundFX.init();
+        controls.joyActiveId = id;
+        joyBase.classList.add('active');
+        updateJoystick(x, y);
+      };
+
+      joyZone.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        onJoyStart('p_' + e.pointerId, e.clientX, e.clientY);
+      });
+
       joyZone.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        SoundFX.init();
-        if (controls.joyActiveId !== null) return;
         const t = e.changedTouches[0];
-        controls.joyActiveId = t.identifier;
-        joyBase.classList.add('active');
-        updateJoystick(t.clientX, t.clientY);
+        onJoyStart('t_' + t.identifier, t.clientX, t.clientY);
       }, { passive: false });
+
+      window.addEventListener('pointermove', (e) => {
+        const id = 'p_' + e.pointerId;
+        if (id === controls.joyActiveId) {
+          updateJoystick(e.clientX, e.clientY);
+        }
+        if (id === controls.camActiveId && gameMode === 'PLAYING') {
+          const deltaX = e.clientX - controls.camLastX;
+          controls.camLastX = e.clientX;
+          state.player.dir += deltaX * 0.0068;
+        }
+      });
 
       window.addEventListener('touchmove', (e) => {
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
-          if (t.identifier === controls.joyActiveId) {
+          const id = 't_' + t.identifier;
+          if (id === controls.joyActiveId) {
             updateJoystick(t.clientX, t.clientY);
           }
-          if (t.identifier === controls.camActiveId && gameMode === 'PLAYING') {
+          if (id === controls.camActiveId && gameMode === 'PLAYING') {
             const deltaX = t.clientX - controls.camLastX;
             controls.camLastX = t.clientX;
             state.player.dir += deltaX * 0.0068;
@@ -1441,79 +1482,71 @@
         }
       }, { passive: true });
 
-      const handleTouchFinish = (e) => {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const id = e.changedTouches[i].identifier;
-          if (id === controls.joyActiveId) resetJoystick();
-          if (id === controls.camActiveId) controls.camActiveId = null;
-        }
+      const endPointerOrTouch = (id) => {
+        if (id === controls.joyActiveId) resetJoystick();
+        if (id === controls.camActiveId) controls.camActiveId = null;
       };
-      window.addEventListener('touchend', handleTouchFinish);
-      window.addEventListener('touchcancel', handleTouchFinish);
 
-      // Mouse / Stylus fallback for Joystick
-      joyZone.addEventListener('mousedown', (e) => {
-        if (controls.joyActiveId !== null) return;
-        controls.joyActiveId = 'mouse';
-        joyBase.classList.add('active');
-        updateJoystick(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (controls.joyActiveId === 'mouse') {
-          updateJoystick(e.clientX, e.clientY);
-        }
-        if (controls.camActiveId === 'mouse' && gameMode === 'PLAYING') {
-          const deltaX = e.clientX - controls.camLastX;
-          controls.camLastX = e.clientX;
-          state.player.dir += deltaX * 0.0068;
+      window.addEventListener('pointerup', (e) => endPointerOrTouch('p_' + e.pointerId));
+      window.addEventListener('pointercancel', (e) => endPointerOrTouch('p_' + e.pointerId));
+      window.addEventListener('touchend', (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          endPointerOrTouch('t_' + e.changedTouches[i].identifier);
         }
       });
-      window.addEventListener('mouseup', () => {
-        if (controls.joyActiveId === 'mouse') resetJoystick();
-        if (controls.camActiveId === 'mouse') controls.camActiveId = null;
+      window.addEventListener('touchcancel', (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          endPointerOrTouch('t_' + e.changedTouches[i].identifier);
+        }
       });
 
       // Camera Swipe Zone
       const camZone = document.getElementById('camera-touch-zone');
-      camZone.addEventListener('touchstart', (e) => {
+      camZone.addEventListener('pointerdown', (e) => {
+        if (controls.camActiveId !== null) return;
         e.preventDefault();
         SoundFX.init();
-        if (controls.camActiveId !== null) return;
-        const t = e.changedTouches[0];
-        controls.camActiveId = t.identifier;
-        controls.camLastX = t.clientX;
-      }, { passive: false });
-
-      camZone.addEventListener('mousedown', (e) => {
-        if (controls.camActiveId !== null) return;
-        controls.camActiveId = 'mouse';
+        controls.camActiveId = 'p_' + e.pointerId;
         controls.camLastX = e.clientX;
       });
 
-      // Fallback D-Pad Buttons
-      document.querySelectorAll('.dpad-btn').forEach((btn) => {
-        const dx = parseFloat(btn.dataset.dx || '0');
-        const dy = parseFloat(btn.dataset.dy || '0');
-        const press = (e) => {
-          if (e) e.preventDefault();
+      camZone.addEventListener('touchstart', (e) => {
+        if (controls.camActiveId !== null) return;
+        e.preventDefault();
+        SoundFX.init();
+        const t = e.changedTouches[0];
+        controls.camActiveId = 't_' + t.identifier;
+        controls.camLastX = t.clientX;
+      }, { passive: false });
+
+      // D-Pad Buttons (Native <button> with pointer + touch support)
+      const bindDpadBtn = (id, key) => {
+        const btn = document.getElementById(id);
+        const setPressed = (pressed) => {
+          controls[key] = pressed;
+          btn.classList.toggle('pressed', pressed);
+        };
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
           SoundFX.init();
-          controls.dpadX = dx;
-          controls.dpadY = dy;
-          btn.classList.add('pressed');
-        };
-        const release = (e) => {
-          if (e) e.preventDefault();
-          controls.dpadX = 0;
-          controls.dpadY = 0;
-          btn.classList.remove('pressed');
-        };
-        btn.addEventListener('touchstart', press, { passive: false });
-        btn.addEventListener('touchend', release, { passive: false });
-        btn.addEventListener('touchcancel', release);
-        btn.addEventListener('mousedown', press);
-        btn.addEventListener('mouseup', release);
-        btn.addEventListener('mouseleave', release);
-      });
+          setPressed(true);
+        });
+        btn.addEventListener('pointerup', (e) => { e.preventDefault(); setPressed(false); });
+        btn.addEventListener('pointercancel', () => setPressed(false));
+        btn.addEventListener('pointerleave', () => setPressed(false));
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          SoundFX.init();
+          setPressed(true);
+        }, { passive: false });
+        btn.addEventListener('touchend', (e) => { e.preventDefault(); setPressed(false); }, { passive: false });
+        btn.addEventListener('touchcancel', () => setPressed(false));
+      };
+
+      bindDpadBtn('dpad-up', 'dpadUp');
+      bindDpadBtn('dpad-down', 'dpadDown');
+      bindDpadBtn('dpad-left', 'dpadLeft');
+      bindDpadBtn('dpad-right', 'dpadRight');
 
       // Right Thumb Action Buttons
       const btnSprint = document.getElementById('btn-sprint');
@@ -1521,11 +1554,11 @@
         state.player.sprinting = val;
         btnSprint.classList.toggle('active', val);
       };
+      btnSprint.addEventListener('pointerdown', (e) => { e.preventDefault(); setSprint(true); });
+      btnSprint.addEventListener('pointerup', () => setSprint(false));
+      btnSprint.addEventListener('pointercancel', () => setSprint(false));
       btnSprint.addEventListener('touchstart', (e) => { e.preventDefault(); setSprint(true); }, { passive: false });
       btnSprint.addEventListener('touchend', (e) => { e.preventDefault(); setSprint(false); }, { passive: false });
-      btnSprint.addEventListener('touchcancel', () => setSprint(false));
-      btnSprint.addEventListener('mousedown', () => setSprint(true));
-      btnSprint.addEventListener('mouseup', () => setSprint(false));
 
       const btnFlashlight = document.getElementById('btn-flashlight');
       const toggleLight = (e) => {
@@ -1540,28 +1573,23 @@
         btnFlashlight.classList.toggle('active', state.player.flashlight);
         SoundFX.click();
       };
-      btnFlashlight.addEventListener('touchstart', toggleLight, { passive: false });
-      btnFlashlight.addEventListener('click', toggleLight);
+      btnFlashlight.addEventListener('pointerdown', toggleLight);
 
       const btnHide = document.getElementById('btn-hide');
-      const handleHide = (e) => {
-        if (e) e.preventDefault();
+      btnHide.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         if (gameMode !== 'PLAYING') return;
         SoundFX.init();
         toggleLockerHide();
-      };
-      btnHide.addEventListener('touchstart', handleHide, { passive: false });
-      btnHide.addEventListener('click', handleHide);
+      });
 
       const btnInteract = document.getElementById('btn-interact');
-      const handleInteract = (e) => {
-        if (e) e.preventDefault();
+      btnInteract.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         if (gameMode !== 'PLAYING') return;
         SoundFX.init();
         performInteract();
-      };
-      btnInteract.addEventListener('touchstart', handleInteract, { passive: false });
-      btnInteract.addEventListener('click', handleInteract);
+      });
     }
 
     // =========================================================================
@@ -1698,11 +1726,16 @@
         }
       }
 
-      const moveInputX = useDpadMode ? controls.dpadX : controls.joyX;
-      const moveInputY = useDpadMode ? controls.dpadY : controls.joyY;
+      let moveInputX = controls.joyX;
+      let moveInputY = controls.joyY;
+
+      if (useDpadMode || controls.dpadUp || controls.dpadDown || controls.dpadLeft || controls.dpadRight) {
+        moveInputX = (controls.dpadRight ? 1 : 0) - (controls.dpadLeft ? 1 : 0);
+        moveInputY = (controls.dpadDown ? 1 : 0) - (controls.dpadUp ? 1 : 0);
+      }
 
       if (!p.hidden && (Math.abs(moveInputX) > 0.02 || Math.abs(moveInputY) > 0.02)) {
-        const baseSpeed = p.sprinting ? 3.6 : 2.35;
+        const baseSpeed = p.sprinting ? 3.8 : 2.6;
         const forward = -moveInputY;
         const strafe = moveInputX;
 
@@ -1711,7 +1744,7 @@
         const vx = (cos * forward - sin * strafe) * baseSpeed * dt;
         const vy = (sin * forward + cos * strafe) * baseSpeed * dt;
 
-        const margin = 0.22;
+        const margin = 0.2;
         if (isWalkable(p.x + vx + Math.sign(vx) * margin, p.y)) {
           p.x += vx;
         }
@@ -1854,6 +1887,8 @@
       document.getElementById('fear-bar').style.width = `${state.player.fear}%`;
       document.getElementById('bat-bar').style.width = `${state.player.battery}%`;
       document.getElementById('codes-count').textContent = `${state.player.codes} / 5`;
+      document.getElementById('rec-label').textContent =
+        `VHS CAM-04 // POZ: ${state.player.x.toFixed(1)}, ${state.player.y.toFixed(1)}`;
       document.getElementById('objective-text').textContent =
         state.player.codes >= 5 ? 'Otwórz wrota gabinetu Xanaxara!' : 'Zbierz 5 fragmentów kodu';
     }
@@ -2108,7 +2143,8 @@
     // =========================================================================
     function gameLoop(timestamp) {
       if (!lastTime) lastTime = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      const rawDt = (timestamp - lastTime) / 1000;
+      const dt = rawDt > 0 ? Math.min(0.05, rawDt) : 0.016;
       lastTime = timestamp;
 
       if (gameMode === 'PLAYING') {
