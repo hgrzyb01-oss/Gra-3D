@@ -141,65 +141,95 @@
       100% { transform: translate(0, 0) scale(1.02); }
     }
 
-    /* Touch Control Zones */
+    /* Touch Camera Zone (Right half of screen) */
     #camera-touch-zone {
       position: absolute;
       top: 0;
       right: 0;
-      width: 58%;
+      width: 55%;
       height: 100%;
-      z-index: 7;
+      z-index: 8;
       touch-action: none;
     }
 
-    /* Expanded left-bottom touch zone for easy thumb capture */
+    /* Left-bottom Joystick Zone */
     #joystick-zone {
       position: absolute;
       left: 0;
       bottom: 0;
-      width: 42%;
-      max-width: 240px;
-      height: 55%;
-      max-height: 240px;
-      z-index: 16;
+      width: 45%;
+      max-width: 260px;
+      height: 60%;
+      max-height: 260px;
+      z-index: 20;
       touch-action: none;
       display: flex;
       align-items: flex-end;
       justify-content: flex-start;
-      padding-left: max(18px, env(safe-area-inset-left));
-      padding-bottom: max(18px, env(safe-area-inset-bottom));
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
     }
 
     #joystick-base {
-      width: 128px;
-      height: 128px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
-      background: rgba(15, 25, 20, 0.52);
-      border: 2px solid rgba(114, 242, 168, 0.48);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 0 14px rgba(0, 0, 0, 0.5);
+      background: rgba(15, 28, 22, 0.58);
+      border: 2px solid rgba(114, 242, 168, 0.55);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 0 14px rgba(0, 0, 0, 0.55);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     #joystick-base.active {
       border-color: var(--accent);
-      background: rgba(20, 42, 31, 0.68);
+      background: rgba(24, 52, 38, 0.72);
     }
 
     #joystick-knob {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, rgba(154, 255, 198, 0.9), rgba(45, 130, 86, 0.8));
-      border: 2px solid rgba(220, 255, 235, 0.85);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      background: radial-gradient(circle at 35% 35%, rgba(154, 255, 198, 0.95), rgba(45, 130, 86, 0.85));
+      border: 2px solid rgba(220, 255, 235, 0.9);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
       transform: translate3d(0px, 0px, 0);
       pointer-events: none;
-      will-change: transform;
+    }
+
+    /* Fallback D-Pad Pad */
+    #dpad-zone {
+      position: absolute;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 21;
+      display: none;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 4px;
+      touch-action: none;
+    }
+
+    .dpad-btn {
+      background: rgba(16, 30, 24, 0.78);
+      border: 2px solid rgba(114, 242, 168, 0.55);
+      border-radius: 10px;
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .dpad-btn:active,
+    .dpad-btn.pressed {
+      background: rgba(114, 242, 168, 0.4);
+      transform: scale(0.94);
     }
 
     /* HUD */
@@ -208,7 +238,7 @@
       top: max(8px, env(safe-area-inset-top));
       left: max(10px, env(safe-area-inset-left));
       right: max(10px, env(safe-area-inset-right));
-      z-index: 10;
+      z-index: 12;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -222,7 +252,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      min-width: 175px;
+      min-width: 170px;
       backdrop-filter: blur(4px);
     }
 
@@ -279,7 +309,7 @@
     .hud-right-top {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
     }
 
@@ -288,14 +318,14 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
       cursor: pointer;
       min-height: 38px;
       position: relative;
-      z-index: 18;
+      z-index: 22;
     }
 
     .sys-btn:active {
@@ -313,8 +343,8 @@
 
     #minimap {
       display: block;
-      width: 88px;
-      height: 88px;
+      width: 82px;
+      height: 82px;
       border-radius: 4px;
     }
 
@@ -324,7 +354,7 @@
       top: 72px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 11;
+      z-index: 13;
       pointer-events: none;
       background: rgba(14, 6, 10, 0.9);
       border: 1px solid var(--warn);
@@ -349,7 +379,7 @@
       bottom: 126px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 11;
+      z-index: 13;
       pointer-events: none;
       background: rgba(8, 22, 15, 0.88);
       border: 1px solid var(--accent);
@@ -367,7 +397,7 @@
       position: absolute;
       right: max(14px, env(safe-area-inset-right));
       bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 16;
+      z-index: 20;
       display: grid;
       grid-template-columns: repeat(2, 68px);
       grid-template-rows: repeat(2, 68px);
@@ -378,8 +408,8 @@
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      background: rgba(12, 22, 18, 0.62);
-      border: 2px solid rgba(114, 242, 168, 0.48);
+      background: rgba(12, 22, 18, 0.65);
+      border: 2px solid rgba(114, 242, 168, 0.52);
       color: var(--text);
       font-family: inherit;
       font-size: 10px;
@@ -391,7 +421,6 @@
       gap: 2px;
       text-align: center;
       touch-action: none;
-      user-select: none;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
     }
@@ -409,11 +438,11 @@
     }
 
     #btn-interact {
-      border-color: rgba(255, 190, 59, 0.72);
+      border-color: rgba(255, 190, 59, 0.75);
     }
 
     #btn-hide {
-      border-color: rgba(155, 130, 255, 0.68);
+      border-color: rgba(155, 130, 255, 0.72);
     }
 
     /* Modals & Overlays */
@@ -483,13 +512,13 @@
       background: rgba(22, 42, 33, 0.95);
       border: 1px solid var(--accent);
       color: var(--text);
-      padding: 13px 20px;
+      padding: 13px 18px;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      min-width: 160px;
+      min-width: 150px;
       min-height: 46px;
       position: relative;
       z-index: 45;
@@ -512,7 +541,6 @@
       filter: brightness(1.2);
     }
 
-    /* Journal list */
     .journal-list {
       text-align: left;
       max-height: 48vh;
@@ -575,12 +603,12 @@
     }
 
     @media (max-height: 410px) {
-      .hud-stats { padding: 4px 8px; min-width: 150px; }
+      .hud-stats { padding: 4px 8px; min-width: 145px; }
       #joystick-base { width: 108px; height: 108px; }
       #joystick-knob { width: 46px; height: 46px; }
       #action-cluster { grid-template-columns: repeat(2, 58px); grid-template-rows: repeat(2, 58px); gap: 8px; }
       .touch-btn { width: 58px; height: 58px; font-size: 9px; }
-      #minimap { width: 72px; height: 72px; }
+      #minimap { width: 68px; height: 68px; }
     }
   </style>
 </head>
@@ -626,6 +654,7 @@
       </div>
 
       <div class="hud-right-top">
+        <button type="button" class="sys-btn" id="btn-ctrl-mode" onclick="toggleControlMode()">JOY/PAD</button>
         <button type="button" class="sys-btn" id="btn-journal" onclick="openJournal()">DZIENNIK</button>
         <button type="button" class="sys-btn" id="btn-pause" onclick="openPause()">PAUZA</button>
         <div id="minimap-wrap">
@@ -648,6 +677,19 @@
       <div id="joystick-base">
         <div id="joystick-knob"></div>
       </div>
+    </div>
+
+    <!-- Fallback D-Pad Control -->
+    <div id="dpad-zone">
+      <div></div>
+      <div class="dpad-btn" data-dx="0" data-dy="-1">▲</div>
+      <div></div>
+      <div class="dpad-btn" data-dx="-1" data-dy="0">◀</div>
+      <div></div>
+      <div class="dpad-btn" data-dx="1" data-dy="0">▶</div>
+      <div></div>
+      <div class="dpad-btn" data-dx="0" data-dy="1">▼</div>
+      <div></div>
     </div>
 
     <!-- Right Thumb Action Buttons -->
@@ -692,14 +734,15 @@
       <div class="modal-card">
         <h2 style="margin: 0 0 10px; color: var(--accent);">STEROWANIE DOTYKOWE</h2>
         <div class="story-box">
-          • <strong>Lewy kciuk (Joystick):</strong> Płynne poruszanie się we wszystkich kierunkach.<br>
+          • <strong>Lewy kciuk (Joystick lub Krzyżak):</strong> Poruszanie się we wszystkich kierunkach.<br>
           • <strong>Prawa strona ekranu:</strong> Przeciągaj palcem, aby obracać kamerę.<br>
           • <strong>SPRINT:</strong> Przytrzymaj, aby uciekać przed pościgiem.<br>
-          • <strong>LATARKA:</strong> Włącz/wyłącz światło (oszczędzaj baterię!).<br>
-          • <strong>CHOWAJ SIĘ:</strong> Wejdź do najbliższej szafki metalowej, by zgubić pościg.<br>
+          • <strong>LATARKA:</strong> Włącz/wyłącz światło.<br>
+          • <strong>CHOWAJ SIĘ:</strong> Wejdź do najbliższej metalowej szafki.<br>
           • <strong>INTERAKCJA:</strong> Otwieraj drzwi, zbieraj fragmenty kodu, baterie i notatki.
         </div>
         <div class="btn-group">
+          <button type="button" class="menu-btn" id="btn-toggle-ctrl-help" onclick="toggleControlMode()">TRYB: JOYSTICK</button>
           <button type="button" class="menu-btn" id="btn-toggle-audio" onclick="toggleSoundSetting()">DŹWIĘK: WŁĄCZONY</button>
           <button type="button" class="menu-btn primary" id="btn-close-help" onclick="closeHelp()">POWRÓT</button>
         </div>
@@ -815,23 +858,13 @@
         } catch (e) {}
       },
 
-      click() {
-        this.tone(520, 'triangle', 0.06, 0.08, 280);
-      },
-
+      click() { this.tone(520, 'triangle', 0.06, 0.08, 280); },
       pickup() {
         this.tone(587.33, 'sine', 0.12, 0.14, 880);
         setTimeout(() => this.tone(880, 'sine', 0.18, 0.14, 1174), 90);
       },
-
-      door() {
-        this.tone(140, 'sawtooth', 0.25, 0.1, 75);
-      },
-
-      locker() {
-        this.tone(240, 'square', 0.14, 0.09, 110);
-      },
-
+      door() { this.tone(140, 'sawtooth', 0.25, 0.1, 75); },
+      locker() { this.tone(240, 'square', 0.14, 0.09, 110); },
       step(sprinting) {
         const now = performance.now();
         const interval = sprinting ? 290 : 460;
@@ -839,7 +872,6 @@
         this.lastStepTime = now;
         this.tone(sprinting ? 110 : 85, 'triangle', 0.07, 0.05, 45);
       },
-
       heartbeat(fear) {
         if (fear < 45) return;
         const now = performance.now();
@@ -849,14 +881,9 @@
         this.tone(68, 'sine', 0.12, 0.14, 42);
         setTimeout(() => this.tone(58, 'sine', 0.15, 0.11, 38), 130);
       },
-
       jumpscare() {
         this.tone(150, 'sawtooth', 0.65, 0.25, 45);
         this.tone(620, 'square', 0.55, 0.18, 190);
-      },
-
-      hurt() {
-        this.tone(190, 'sawtooth', 0.3, 0.2, 65);
       }
     };
 
@@ -932,6 +959,7 @@
     const miniCtx = miniCanvas.getContext('2d');
 
     let gameMode = 'START';
+    let useDpadMode = false;
     let animFrameId = null;
     let lastTime = 0;
     let flickerPhase = 0;
@@ -960,8 +988,10 @@
     const controls = {
       joyX: 0,
       joyY: 0,
-      joyPointerId: null,
-      camPointerId: null,
+      dpadX: 0,
+      dpadY: 0,
+      joyActiveId: null,
+      camActiveId: null,
       camLastX: 0
     };
 
@@ -1077,6 +1107,25 @@
           screen.orientation.lock('landscape').catch(() => {});
         }
       } catch (e) {}
+    }
+
+    function toggleControlMode() {
+      useDpadMode = !useDpadMode;
+      const joyZone = document.getElementById('joystick-zone');
+      const dpadZone = document.getElementById('dpad-zone');
+      const helpBtn = document.getElementById('btn-toggle-ctrl-help');
+
+      if (useDpadMode) {
+        joyZone.style.display = 'none';
+        dpadZone.style.display = 'grid';
+        if (helpBtn) helpBtn.textContent = 'TRYB: KRZYŻAK (D-PAD)';
+        showToast('Przełączono na przyciski kierunkowe (Krzyżak).');
+      } else {
+        joyZone.style.display = 'flex';
+        dpadZone.style.display = 'none';
+        if (helpBtn) helpBtn.textContent = 'TRYB: JOYSTICK';
+        showToast('Przełączono na wirtualny joystick analogowy.');
+      }
     }
 
     function initFreshWorld() {
@@ -1335,13 +1384,13 @@
     }
 
     // =========================================================================
-    // 5. UNIFIED POINTER MULTITOUCH CONTROLS (JOYSTICK + CAMERA + THUMB BUTTONS)
+    // 5. HYBRID TOUCH + POINTER + D-PAD CONTROLS
     // =========================================================================
     function setupTouchControls() {
       const joyZone = document.getElementById('joystick-zone');
       const joyBase = document.getElementById('joystick-base');
       const joyKnob = document.getElementById('joystick-knob');
-      const maxRadius = 40;
+      const maxRadius = 42;
 
       const updateJoystick = (clientX, clientY) => {
         const rect = joyBase.getBoundingClientRect();
@@ -1360,89 +1409,127 @@
       };
 
       const resetJoystick = () => {
-        controls.joyPointerId = null;
+        controls.joyActiveId = null;
         controls.joyX = 0;
         controls.joyY = 0;
         joyBase.classList.remove('active');
         joyKnob.style.transform = 'translate3d(0px, 0px, 0)';
       };
 
-      joyZone.addEventListener('pointerdown', (e) => {
-        if (controls.joyPointerId !== null) return;
+      // Touch Events for Joystick (tracked globally on window so thumb sliding out never stops movement)
+      joyZone.addEventListener('touchstart', (e) => {
         e.preventDefault();
         SoundFX.init();
-        controls.joyPointerId = e.pointerId;
+        if (controls.joyActiveId !== null) return;
+        const t = e.changedTouches[0];
+        controls.joyActiveId = t.identifier;
         joyBase.classList.add('active');
-        try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
-        updateJoystick(e.clientX, e.clientY);
-      });
+        updateJoystick(t.clientX, t.clientY);
+      }, { passive: false });
 
-      joyZone.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== controls.joyPointerId) return;
-        e.preventDefault();
-        updateJoystick(e.clientX, e.clientY);
-      });
+      window.addEventListener('touchmove', (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === controls.joyActiveId) {
+            updateJoystick(t.clientX, t.clientY);
+          }
+          if (t.identifier === controls.camActiveId && gameMode === 'PLAYING') {
+            const deltaX = t.clientX - controls.camLastX;
+            controls.camLastX = t.clientX;
+            state.player.dir += deltaX * 0.0068;
+          }
+        }
+      }, { passive: true });
 
-      const endJoystickPointer = (e) => {
-        if (e.pointerId !== controls.joyPointerId) return;
-        try { joyZone.releasePointerCapture(e.pointerId); } catch (err) {}
-        resetJoystick();
+      const handleTouchFinish = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const id = e.changedTouches[i].identifier;
+          if (id === controls.joyActiveId) resetJoystick();
+          if (id === controls.camActiveId) controls.camActiveId = null;
+        }
       };
+      window.addEventListener('touchend', handleTouchFinish);
+      window.addEventListener('touchcancel', handleTouchFinish);
 
-      joyZone.addEventListener('pointerup', endJoystickPointer);
-      joyZone.addEventListener('pointercancel', endJoystickPointer);
-      joyZone.addEventListener('lostpointercapture', resetJoystick);
+      // Mouse / Stylus fallback for Joystick
+      joyZone.addEventListener('mousedown', (e) => {
+        if (controls.joyActiveId !== null) return;
+        controls.joyActiveId = 'mouse';
+        joyBase.classList.add('active');
+        updateJoystick(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (controls.joyActiveId === 'mouse') {
+          updateJoystick(e.clientX, e.clientY);
+        }
+        if (controls.camActiveId === 'mouse' && gameMode === 'PLAYING') {
+          const deltaX = e.clientX - controls.camLastX;
+          controls.camLastX = e.clientX;
+          state.player.dir += deltaX * 0.0068;
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        if (controls.joyActiveId === 'mouse') resetJoystick();
+        if (controls.camActiveId === 'mouse') controls.camActiveId = null;
+      });
 
-      // Camera Swipe Zone (Pointer Events for clean multitouch isolation)
+      // Camera Swipe Zone
       const camZone = document.getElementById('camera-touch-zone');
-      camZone.addEventListener('pointerdown', (e) => {
-        if (controls.camPointerId !== null) return;
+      camZone.addEventListener('touchstart', (e) => {
         e.preventDefault();
         SoundFX.init();
-        controls.camPointerId = e.pointerId;
+        if (controls.camActiveId !== null) return;
+        const t = e.changedTouches[0];
+        controls.camActiveId = t.identifier;
+        controls.camLastX = t.clientX;
+      }, { passive: false });
+
+      camZone.addEventListener('mousedown', (e) => {
+        if (controls.camActiveId !== null) return;
+        controls.camActiveId = 'mouse';
         controls.camLastX = e.clientX;
-        try { camZone.setPointerCapture(e.pointerId); } catch (err) {}
       });
 
-      camZone.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== controls.camPointerId) return;
-        e.preventDefault();
-        if (gameMode !== 'PLAYING') return;
-        const deltaX = e.clientX - controls.camLastX;
-        controls.camLastX = e.clientX;
-        state.player.dir += deltaX * 0.0065;
+      // Fallback D-Pad Buttons
+      document.querySelectorAll('.dpad-btn').forEach((btn) => {
+        const dx = parseFloat(btn.dataset.dx || '0');
+        const dy = parseFloat(btn.dataset.dy || '0');
+        const press = (e) => {
+          if (e) e.preventDefault();
+          SoundFX.init();
+          controls.dpadX = dx;
+          controls.dpadY = dy;
+          btn.classList.add('pressed');
+        };
+        const release = (e) => {
+          if (e) e.preventDefault();
+          controls.dpadX = 0;
+          controls.dpadY = 0;
+          btn.classList.remove('pressed');
+        };
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+        btn.addEventListener('touchcancel', release);
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('mouseup', release);
+        btn.addEventListener('mouseleave', release);
       });
 
-      const endCamPointer = (e) => {
-        if (e.pointerId !== controls.camPointerId) return;
-        try { camZone.releasePointerCapture(e.pointerId); } catch (err) {}
-        controls.camPointerId = null;
-      };
-
-      camZone.addEventListener('pointerup', endCamPointer);
-      camZone.addEventListener('pointercancel', endCamPointer);
-      camZone.addEventListener('lostpointercapture', () => {
-        controls.camPointerId = null;
-      });
-
-      // Thumb Action Buttons
+      // Right Thumb Action Buttons
       const btnSprint = document.getElementById('btn-sprint');
       const setSprint = (val) => {
         state.player.sprinting = val;
         btnSprint.classList.toggle('active', val);
       };
-      btnSprint.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        try { btnSprint.setPointerCapture(e.pointerId); } catch (err) {}
-        setSprint(true);
-      });
-      btnSprint.addEventListener('pointerup', () => setSprint(false));
-      btnSprint.addEventListener('pointercancel', () => setSprint(false));
-      btnSprint.addEventListener('lostpointercapture', () => setSprint(false));
+      btnSprint.addEventListener('touchstart', (e) => { e.preventDefault(); setSprint(true); }, { passive: false });
+      btnSprint.addEventListener('touchend', (e) => { e.preventDefault(); setSprint(false); }, { passive: false });
+      btnSprint.addEventListener('touchcancel', () => setSprint(false));
+      btnSprint.addEventListener('mousedown', () => setSprint(true));
+      btnSprint.addEventListener('mouseup', () => setSprint(false));
 
       const btnFlashlight = document.getElementById('btn-flashlight');
-      btnFlashlight.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
+      const toggleLight = (e) => {
+        if (e) e.preventDefault();
         if (gameMode !== 'PLAYING') return;
         SoundFX.init();
         if (state.player.battery <= 0) {
@@ -1452,23 +1539,29 @@
         state.player.flashlight = !state.player.flashlight;
         btnFlashlight.classList.toggle('active', state.player.flashlight);
         SoundFX.click();
-      });
+      };
+      btnFlashlight.addEventListener('touchstart', toggleLight, { passive: false });
+      btnFlashlight.addEventListener('click', toggleLight);
 
       const btnHide = document.getElementById('btn-hide');
-      btnHide.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
+      const handleHide = (e) => {
+        if (e) e.preventDefault();
         if (gameMode !== 'PLAYING') return;
         SoundFX.init();
         toggleLockerHide();
-      });
+      };
+      btnHide.addEventListener('touchstart', handleHide, { passive: false });
+      btnHide.addEventListener('click', handleHide);
 
       const btnInteract = document.getElementById('btn-interact');
-      btnInteract.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
+      const handleInteract = (e) => {
+        if (e) e.preventDefault();
         if (gameMode !== 'PLAYING') return;
         SoundFX.init();
         performInteract();
-      });
+      };
+      btnInteract.addEventListener('touchstart', handleInteract, { passive: false });
+      btnInteract.addEventListener('click', handleInteract);
     }
 
     // =========================================================================
@@ -1605,17 +1698,20 @@
         }
       }
 
-      if (!p.hidden && (Math.abs(controls.joyX) > 0.08 || Math.abs(controls.joyY) > 0.08)) {
-        const baseSpeed = p.sprinting ? 3.55 : 2.25;
-        const forward = -controls.joyY;
-        const strafe = controls.joyX;
+      const moveInputX = useDpadMode ? controls.dpadX : controls.joyX;
+      const moveInputY = useDpadMode ? controls.dpadY : controls.joyY;
+
+      if (!p.hidden && (Math.abs(moveInputX) > 0.02 || Math.abs(moveInputY) > 0.02)) {
+        const baseSpeed = p.sprinting ? 3.6 : 2.35;
+        const forward = -moveInputY;
+        const strafe = moveInputX;
 
         const cos = Math.cos(p.dir);
         const sin = Math.sin(p.dir);
         const vx = (cos * forward - sin * strafe) * baseSpeed * dt;
         const vy = (sin * forward + cos * strafe) * baseSpeed * dt;
 
-        const margin = 0.24;
+        const margin = 0.22;
         if (isWalkable(p.x + vx + Math.sign(vx) * margin, p.y)) {
           p.x += vx;
         }
