@@ -10,7 +10,7 @@
   <title>XANAXAR – Oddział Ostatniej Igły (Mobile Only)</title>
   <style>
     /* ==========================================================================
-       RESET & BLOKADA GESTÓW PRZEGLĄDARKI (MOBILE ONLY OPTYMALIZACJA)
+       RESET & BLOKADA GESTÓW PRZEGLĄDARKI (MOBILE ONLY OPTYMALIZJA)
        ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -21,6 +21,10 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
+    }
+
+    button, .menu-btn, .sys-btn, .touch-btn, .modal-screen, .modal-card, #journal-list {
+      touch-action: manipulation;
     }
 
     html, body {
@@ -505,7 +509,7 @@
     .modal-screen {
       position: absolute;
       inset: 0;
-      z-index: 50;
+      z-index: 60;
       background: rgba(4, 6, 10, 0.94);
       display: flex;
       flex-direction: column;
@@ -517,6 +521,8 @@
     }
 
     .modal-card {
+      position: relative;
+      z-index: 61;
       background: linear-gradient(160deg, #0f172a 0%, #090d16 100%);
       border: 2px solid #dc2626;
       box-shadow: 0 0 35px rgba(220, 38, 38, 0.35);
@@ -529,6 +535,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      pointer-events: auto;
     }
 
     .game-title {
@@ -560,28 +567,37 @@
     .menu-btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       justify-content: center;
-      margin-top: 4px;
+      margin-top: 6px;
+      position: relative;
+      z-index: 65;
     }
 
     .menu-btn {
-      padding: 11px 16px;
+      position: relative;
+      z-index: 66;
+      padding: 13px 18px;
+      min-height: 54px;
       border-radius: 10px;
       border: 1px solid #ef4444;
       background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
       color: #fff;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.6px;
       cursor: pointer;
+      touch-action: manipulation;
+      pointer-events: auto;
       box-shadow: 0 4px 12px rgba(185, 28, 28, 0.45);
-      min-width: 130px;
+      min-width: 142px;
+      transition: transform 0.08s ease, filter 0.08s ease;
     }
 
-    .menu-btn:active {
-      transform: scale(0.96);
+    .menu-btn:active, .menu-btn.btn-pressed {
+      transform: scale(0.95);
+      filter: brightness(1.22);
     }
 
     .menu-btn.secondary {
@@ -657,7 +673,7 @@
     }
 
     @media screen and (orientation: portrait) {
-      #portrait-warning {
+      body:not(.ignore-portrait) #portrait-warning {
         display: flex !important;
       }
     }
@@ -674,9 +690,12 @@
     <p style="color:#cbd5e1; font-size:14px; max-width:320px; line-height:1.5;">
       <strong>XANAXAR – ODDZIAŁ OSTATNIEJ IGŁY</strong> wymaga trybu poziomego (Landscape), aby zmieścić wszystkie demony NFZ i przyciski pod kciuki.
     </p>
-    <p style="color:#64748b; font-size:11px; margin-top:14px;">
+    <p style="color:#64748b; font-size:11px; margin:12px 0 16px;">
       [SYSTEM VHS: WYKRYTO BŁĄD GEOMETRII EKRANU]
     </p>
+    <button id="btn-ignore-portrait" class="menu-btn secondary" type="button">
+      ▶ KONTYNUUJ MIMO TO
+    </button>
   </div>
 
   <!-- GŁÓWNY KONTENER GRY -->
@@ -796,8 +815,31 @@
         </div>
         <div class="menu-btn-row">
           <button id="btn-start-new" class="menu-btn" type="button">▶ NOWA GRA</button>
-          <button id="btn-start-load" class="menu-btn secondary" type="button" style="display:none;">💾 WCZYTAJ ZAPIS</button>
+          <button id="btn-start-load" class="menu-btn secondary" type="button" style="display:none;">💾 KONTYNUUJ</button>
           <button id="btn-fullscreen-start" class="menu-btn emerald" type="button">⛶ PEŁNY EKRAN</button>
+          <button id="btn-help-start" class="menu-btn secondary" type="button">❓ USTAWIENIA / POMOC</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EKRAN USTAWIEŃ / POMOCY -->
+    <div id="help-screen" class="modal-screen" style="display:none;">
+      <div class="modal-card">
+        <h2 class="game-title" style="font-size:22px;">❓ POMOC & USTAWIENIA MOBILNE</h2>
+        <div class="story-box">
+          <strong>1. Cel gry:</strong> Zbierz <strong>5 fragmentów kodu e-Recepty</strong> i otwórz pancerne wrota do Gabinetu Maga Xanaxara na północy oddziału.<br/><br/>
+          <strong>2. Sterowanie dotykowe (Multitouch):</strong><br/>
+          • <strong>Lewy dolny róg:</strong> Analogowy joystick ruchu we wszystkich kierunkach.<br/>
+          • <strong>Prawa strona ekranu:</strong> Przeciągaj palcem, aby obracać kamerę.<br/>
+          • <strong>SPRINT:</strong> Szybszy bieg (zwiększa strach).<br/>
+          • <strong>LATARKA:</strong> Oświetla korytarze i obniża strach, ale zużywa baterię AA.<br/>
+          • <strong>CHOWAJ SIĘ:</strong> Wchodzenie i wychodzenie z niebieskich szafek lekarskich.<br/>
+          • <strong>INTERAKCJA:</strong> Otwieranie drzwi, rozmowa z bossem lub wypicie Melisy.<br/><br/>
+          <strong>3. Wskazówka:</strong> Jeśli przeglądarka blokuje pełny ekran lub orientację, gra działa normalnie w oknie.
+        </div>
+        <div class="menu-btn-row">
+          <button id="btn-help-sound" class="menu-btn secondary" type="button">🔊 DŹWIĘK: WŁ.</button>
+          <button id="btn-close-help" class="menu-btn emerald" type="button">✔ POWRÓT DO MENU</button>
         </div>
       </div>
     </div>
@@ -874,13 +916,24 @@
       /* --------------------------------------------------------------------------
          1. BLOKADA DOMYŚLNYCH GESTÓW PRZEGLĄDARKI (ZOOM / SCROLL / CONTEXT MENU)
          -------------------------------------------------------------------------- */
-      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+      function isInteractiveUI(target) {
+        if (!target || !target.closest) return false;
+        return !!target.closest('button, .menu-btn, .sys-btn, .touch-btn, .modal-screen, .modal-card, #journal-list');
+      }
+
+      document.addEventListener('gesturestart', (e) => {
+        if (!isInteractiveUI(e.target)) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('gesturechange', (e) => {
+        if (!isInteractiveUI(e.target)) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('gestureend', (e) => {
+        if (!isInteractiveUI(e.target)) e.preventDefault();
+      }, { passive: false });
       document.addEventListener('contextmenu', (e) => e.preventDefault());
       document.addEventListener('touchmove', (e) => {
-        // Zezwalamy na przewijanie wyłącznie wewnątrz listy dziennika
-        if (!e.target.closest('#journal-list') && !e.target.closest('.modal-card')) {
+        // Nie blokujemy dotyku wewnątrz przycisków ani okien modalnych
+        if (!isInteractiveUI(e.target)) {
           e.preventDefault();
         }
       }, { passive: false });
@@ -1725,37 +1778,37 @@
         }
         state.player.flashlightOn = !state.player.flashlightOn;
         sound.playFlashlightClick();
-        updateFlashlightButtonUI();
-      }, { passive: false });
-
-      // Przycisk CHOWAJ SIĘ (szafki)
-      document.getElementById('btn-hide').addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        sound.init();
-        toggleHideInLocker();
-      }, { passive: false });
-
-      // Przycisk INTERAKCJA
-      document.getElementById('btn-interact').addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        sound.init();
-        performInteraction();
-      }, { passive: false });
-
-      // Przycisk PAUZA i DZIENNIK (obsługa touchstart i click dla niezawodności)
+      // Przycisk PAUZA i DZIENNIK (niezawodna obsługa pointerup / touchend / click bez podwójnego wywołania)
       function bindTap(el, fn) {
-        let touched = false;
-        el.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          touched = true;
-          sound.init();
-          fn();
-        }, { passive: false });
-        el.addEventListener('click', (e) => {
-          if (touched) { touched = false; return; }
-          sound.init();
-          fn();
+        if (!el) return;
+        let lastTriggered = 0;
+
+        const trigger = (e) => {
+          const now = Date.now();
+          if (now - lastTriggered < 320) return;
+          lastTriggered = now;
+
+          if (e && e.cancelable && e.type !== 'click') {
+            e.preventDefault();
+          }
+          if (e) e.stopPropagation();
+
+          el.classList.add('btn-pressed');
+          setTimeout(() => el.classList.remove('btn-pressed'), 120);
+
+          try {
+            sound.init();
+          } catch (err) {}
+
+          fn(e);
+        };
+
+        el.addEventListener('pointerup', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          trigger(e);
         });
+        el.addEventListener('touchend', trigger, { passive: false });
+        el.addEventListener('click', trigger);
       }
 
       bindTap(document.getElementById('btn-pause'), () => setGameMode('PAUSED'));
@@ -1970,6 +2023,7 @@
       function setGameMode(newMode) {
         state.mode = newMode;
         document.getElementById('start-screen').style.display = newMode === 'START' ? 'flex' : 'none';
+        document.getElementById('help-screen').style.display = newMode === 'HELP' ? 'flex' : 'none';
         document.getElementById('pause-screen').style.display = newMode === 'PAUSED' ? 'flex' : 'none';
         document.getElementById('journal-screen').style.display = newMode === 'JOURNAL' ? 'flex' : 'none';
         document.getElementById('boss-choice-screen').style.display = newMode === 'BOSS_CHOICE' ? 'flex' : 'none';
@@ -2609,20 +2663,44 @@
       /* --------------------------------------------------------------------------
          12. PEŁNY EKRAN, ORIENTACJA I GŁÓWNA PĘTLA GRY (60 FPS + BATTERY SAVER)
          -------------------------------------------------------------------------- */
-      async function requestFullscreenAndLandscape() {
+      function requestFullscreenAndLandscape() {
         try {
           const docEl = document.documentElement;
-          if (docEl.requestFullscreen) {
-            await docEl.requestFullscreen();
-          } else if (docEl.webkitRequestFullscreen) {
-            await docEl.webkitRequestFullscreen();
+          const fsPromise = docEl.requestFullscreen
+            ? docEl.requestFullscreen()
+            : (docEl.webkitRequestFullscreen ? docEl.webkitRequestFullscreen() : null);
+          if (fsPromise && typeof fsPromise.catch === 'function') {
+            fsPromise.catch(() => {});
           }
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape').catch(() => {});
+        } catch (err) {}
+
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            const lockPromise = screen.orientation.lock('landscape');
+            if (lockPromise && typeof lockPromise.catch === 'function') {
+              lockPromise.catch(() => {});
+            }
           }
-        } catch (err) {
-          // Ignorujemy jeśli przeglądarka wymaga dodatkowego gestu
+        } catch (err) {}
+      }
+
+      function startGame(loadSaved = false) {
+        try {
+          sound.init();
+        } catch (err) {}
+
+        if (loadSaved) {
+          if (loadGameFromStorage()) {
+            setGameMode('PLAYING');
+            requestFullscreenAndLandscape();
+          }
+          return;
         }
+
+        initNewGame();
+        setGameMode('PLAYING');
+        showToast('🏥 Witamy na Oddziale Ostatniej Igły! Zbierz 5 kodów.');
+        requestFullscreenAndLandscape();
       }
 
       function formatTime(sec) {
@@ -2634,22 +2712,27 @@
       }
 
       // Podpięcie przycisków w menu
-      bindTap(document.getElementById('btn-start-new'), () => {
-        requestFullscreenAndLandscape();
-        initNewGame();
-        setGameMode('PLAYING');
-        showToast('🏥 Witamy na Oddziale Ostatniej Igły! Zbierz 5 kodów.');
+      bindTap(document.getElementById('btn-ignore-portrait'), () => {
+        document.body.classList.add('ignore-portrait');
+        const pw = document.getElementById('portrait-warning');
+        if (pw) pw.style.display = 'none';
+        resizeRenderBuffer();
       });
 
-      bindTap(document.getElementById('btn-start-load'), () => {
-        requestFullscreenAndLandscape();
-        if (loadGameFromStorage()) {
-          setGameMode('PLAYING');
-        }
-      });
+      bindTap(document.getElementById('btn-start-new'), () => startGame(false));
+      bindTap(document.getElementById('btn-start-load'), () => startGame(true));
 
       bindTap(document.getElementById('btn-fullscreen-start'), requestFullscreenAndLandscape);
       bindTap(document.getElementById('btn-fullscreen-pause'), requestFullscreenAndLandscape);
+
+      bindTap(document.getElementById('btn-help-start'), () => setGameMode('HELP'));
+      bindTap(document.getElementById('btn-close-help'), () => setGameMode('START'));
+      bindTap(document.getElementById('btn-help-sound'), () => {
+        const isOn = sound.toggle();
+        const label = isOn ? '🔊 DŹWIĘK: WŁ.' : '🔇 DŹWIĘK: WYŁ.';
+        document.getElementById('btn-help-sound').textContent = label;
+        document.getElementById('btn-toggle-sound').textContent = label;
+      });
 
       bindTap(document.getElementById('btn-resume'), () => setGameMode('PLAYING'));
       bindTap(document.getElementById('btn-save-game'), () => saveGameToStorage(false));
@@ -2659,7 +2742,9 @@
 
       bindTap(document.getElementById('btn-toggle-sound'), () => {
         const isOn = sound.toggle();
-        document.getElementById('btn-toggle-sound').textContent = isOn ? '🔊 DŹWIĘK: WŁ.' : '🔇 DŹWIĘK: WYŁ.';
+        const label = isOn ? '🔊 DŹWIĘK: WŁ.' : '🔇 DŹWIĘK: WYŁ.';
+        document.getElementById('btn-toggle-sound').textContent = label;
+        document.getElementById('btn-help-sound').textContent = label;
       });
 
       bindTap(document.getElementById('btn-restart-pause'), () => {
