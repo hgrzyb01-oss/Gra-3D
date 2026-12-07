@@ -143,7 +143,7 @@
       100% { transform: translate(0, 0) scale(1.02); }
     }
 
-    /* Touch Camera Zone (Right half of screen, strictly non-overlapping with left controls) */
+    /* Touch Camera Zone (Right half of screen, non-overlapping with left controls) */
     #camera-touch-zone {
       position: absolute;
       top: 0;
@@ -631,7 +631,7 @@
 
     <div class="vhs-rec">
       <span class="rec-dot"></span>
-      <span id="rec-label">VHS CAM-04 // POZ: 2.5, 2.5</span>
+      <span id="rec-label">VHS CAM-04 // POZ: 1.5, 1.5</span>
     </div>
 
     <!-- Jumpscare Layer -->
@@ -979,8 +979,8 @@
     const state = {
       map: [],
       player: {
-        x: 2.5,
-        y: 2.5,
+        x: 1.5,
+        y: 1.5,
         dir: 0,
         hp: 100,
         fear: 10,
@@ -1171,8 +1171,8 @@
     function initFreshWorld() {
       state.map = BASE_MAP.map((row) => [...row]);
       state.player = {
-        x: 2.5,
-        y: 2.5,
+        x: 1.5,
+        y: 1.5,
         dir: 0,
         hp: 100,
         fear: 10,
@@ -1266,6 +1266,10 @@
         state.player = data.player;
         state.items = data.items;
         state.enemies = data.enemies;
+        if (!isWalkable(state.player.x, state.player.y)) {
+          state.player.x = 1.5;
+          state.player.y = 1.5;
+        }
         state.checkpoint = snapshotStr;
         return true;
       } catch (e) {
@@ -1438,7 +1442,7 @@
     }
 
     // =========================================================================
-    // 5. PURE POINTER EVENTS MULTITOUCH CONTROLS (JOYSTICK + D-PAD + CAMERA)
+    // 5. GLOBAL POINTER EVENTS MULTITOUCH CONTROLS (NO LOSTPOINTERCAPTURE BUG)
     // =========================================================================
     function setupTouchControls() {
       const joyZone = document.getElementById('joystick-zone');
@@ -1477,92 +1481,32 @@
         SoundFX.init();
         controls.joyPointerId = e.pointerId;
         joyBase.classList.add('active');
-        try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
         updateJoystick(e.clientX, e.clientY);
       });
 
-      joyZone.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== controls.joyPointerId) return;
-        e.preventDefault();
-        updateJoystick(e.clientX, e.clientY);
-      });
-
-      joyZone.addEventListener('pointerup', (e) => {
-        try { joyZone.releasePointerCapture(e.pointerId); } catch (err) {}
-        releaseJoystick(e.pointerId);
-      });
-
-      joyZone.addEventListener('pointercancel', (e) => {
-        releaseJoystick(e.pointerId);
-      });
-
-      joyZone.addEventListener('lostpointercapture', (e) => {
-        releaseJoystick(e.pointerId);
-      });
-
-      // Camera Swipe Zone (Pointer Events with pointer capture)
+      // Camera Swipe Zone
       const camZone = document.getElementById('camera-touch-zone');
-      const releaseCamera = (pointerId) => {
-        if (controls.camPointerId === pointerId) {
-          controls.camPointerId = null;
-        }
-      };
-
       camZone.addEventListener('pointerdown', (e) => {
         if (controls.camPointerId !== null) return;
         e.preventDefault();
         SoundFX.init();
         controls.camPointerId = e.pointerId;
         controls.camLastX = e.clientX;
-        try { camZone.setPointerCapture(e.pointerId); } catch (err) {}
       });
-
-      camZone.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== controls.camPointerId) return;
-        e.preventDefault();
-        if (gameMode !== 'PLAYING') return;
-        const deltaX = e.clientX - controls.camLastX;
-        controls.camLastX = e.clientX;
-        state.player.dir += deltaX * 0.0068;
-      });
-
-      camZone.addEventListener('pointerup', (e) => {
-        try { camZone.releasePointerCapture(e.pointerId); } catch (err) {}
-        releaseCamera(e.pointerId);
-      });
-
-      camZone.addEventListener('pointercancel', (e) => releaseCamera(e.pointerId));
-      camZone.addEventListener('lostpointercapture', (e) => releaseCamera(e.pointerId));
 
       // D-Pad Buttons (Supports simultaneous multi-direction presses via pointerId sets)
+      const dpadElements = {};
       const bindDpadBtn = (id, dirKey) => {
         const btn = document.getElementById(id);
+        dpadElements[dirKey] = btn;
         const pointerSet = controls.dpadPointers[dirKey];
 
-        const syncVisual = () => {
-          btn.classList.toggle('pressed', pointerSet.size > 0);
-        };
-
-        const addPointer = (e) => {
+        btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           SoundFX.init();
           pointerSet.add(e.pointerId);
-          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-          syncVisual();
-        };
-
-        const removePointer = (e) => {
-          if (pointerSet.has(e.pointerId)) {
-            pointerSet.delete(e.pointerId);
-            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
-            syncVisual();
-          }
-        };
-
-        btn.addEventListener('pointerdown', addPointer);
-        btn.addEventListener('pointerup', removePointer);
-        btn.addEventListener('pointercancel', removePointer);
-        btn.addEventListener('lostpointercapture', removePointer);
+          btn.classList.add('pressed');
+        });
       };
 
       bindDpadBtn('dpad-up', 'up');
@@ -1572,27 +1516,12 @@
 
       // Right Thumb Action Buttons
       const btnSprint = document.getElementById('btn-sprint');
-      const releaseSprint = (pointerId) => {
-        if (controls.sprintPointerId === pointerId) {
-          controls.sprintPointerId = null;
-          state.player.sprinting = false;
-          btnSprint.classList.remove('active');
-        }
-      };
-
       btnSprint.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         controls.sprintPointerId = e.pointerId;
         state.player.sprinting = true;
         btnSprint.classList.add('active');
-        try { btnSprint.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      btnSprint.addEventListener('pointerup', (e) => {
-        try { btnSprint.releasePointerCapture(e.pointerId); } catch (err) {}
-        releaseSprint(e.pointerId);
-      });
-      btnSprint.addEventListener('pointercancel', (e) => releaseSprint(e.pointerId));
-      btnSprint.addEventListener('lostpointercapture', (e) => releaseSprint(e.pointerId));
 
       const btnFlashlight = document.getElementById('btn-flashlight');
       btnFlashlight.addEventListener('pointerdown', (e) => {
@@ -1623,6 +1552,45 @@
         SoundFX.init();
         performInteract();
       });
+
+      // Global Pointer Move & Release Tracking (immune to Android setPointerCapture bugs)
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerId === controls.joyPointerId) {
+          updateJoystick(e.clientX, e.clientY);
+        }
+        if (e.pointerId === controls.camPointerId && gameMode === 'PLAYING') {
+          const deltaX = e.clientX - controls.camLastX;
+          controls.camLastX = e.clientX;
+          state.player.dir += deltaX * 0.0068;
+        }
+      });
+
+      const handleGlobalPointerRelease = (e) => {
+        releaseJoystick(e.pointerId);
+
+        if (controls.camPointerId === e.pointerId) {
+          controls.camPointerId = null;
+        }
+
+        if (controls.sprintPointerId === e.pointerId) {
+          controls.sprintPointerId = null;
+          state.player.sprinting = false;
+          btnSprint.classList.remove('active');
+        }
+
+        for (const dirKey of ['up', 'down', 'left', 'right']) {
+          const pointerSet = controls.dpadPointers[dirKey];
+          if (pointerSet.has(e.pointerId)) {
+            pointerSet.delete(e.pointerId);
+            if (pointerSet.size === 0 && dpadElements[dirKey]) {
+              dpadElements[dirKey].classList.remove('pressed');
+            }
+          }
+        }
+      };
+
+      window.addEventListener('pointerup', handleGlobalPointerRelease);
+      window.addEventListener('pointercancel', handleGlobalPointerRelease);
     }
 
     // =========================================================================
@@ -1760,7 +1728,6 @@
         }
       }
 
-      // Combine analog joystick and multi-key D-Pad inputs cleanly
       const dpadUp = controls.dpadPointers.up.size > 0;
       const dpadDown = controls.dpadPointers.down.size > 0;
       const dpadLeft = controls.dpadPointers.left.size > 0;
